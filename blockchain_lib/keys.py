@@ -79,6 +79,8 @@ def encode_point(point: Point) -> str:
     if point is None:
         raise ValueError("Cannot encode the point at infinity.")
     x, y = point
+    # For each x the curve has two y values, y and P - y. One is even, one odd,
+    # so one byte saying which is enough to rebuild y later.
     return ("02" if y % 2 == 0 else "03") + f"{x:064x}"
 
 
@@ -88,10 +90,12 @@ def decode_point(encoded: str) -> Point:
     if len(raw) != 33 or raw[0] not in (2, 3):
         raise ValueError("Not a compressed secp256k1 point.")
     x = int.from_bytes(raw[1:], "big")
+    # y^2 = x^3 + 7, so take a square root mod P. Because P % 4 == 3, raising
+    # to (P + 1) // 4 does it in one step.
     y = pow((x**3 + 7) % P, (P + 1) // 4, P)
-    if (y * y - x**3 - 7) % P != 0:
+    if (y * y - x**3 - 7) % P != 0:  # no root exists: no point has this x
         raise ValueError("x is not on the curve.")
-    if y % 2 != raw[0] % 2:
+    if y % 2 != raw[0] % 2:  # we got the mirror image; flip to the y asked for
         y = P - y
     return (x, y)
 
@@ -100,16 +104,17 @@ def hash_to_scalar(*parts: bytes | str | int | Point) -> int:
     """Hash any mix of bytes, text, numbers and points down to one number."""
     digest = hashlib.sha256()
     for part in parts:
-        if part is None or isinstance(part, tuple):
-            data = bytes.fromhex(encode_point(part))  # infinity raises here
-        elif isinstance(part, int):
+        if part is None or isinstance(part, tuple):  # a point: its 33 bytes
+            data = bytes.fromhex(encode_point(part))
+        elif isinstance(part, int):  # a number: 32 bytes
             data = part.to_bytes(32, "big")
-        elif isinstance(part, str):
+        elif isinstance(part, str):  # text: its UTF-8 bytes
             data = part.encode()
         else:
             data = part
-        digest.update(len(data).to_bytes(4, "big") + data)  # length-prefixed
-    return int.from_bytes(digest.digest(), "big") % N
+        # Feed the length first, so ("ab", "c") and ("a", "bc") hash differently.
+        digest.update(len(data).to_bytes(4, "big") + data)
+    return int.from_bytes(digest.digest(), "big") % N  # % N: a valid hop count
 
 
 def address_of(public_key: str) -> str:
