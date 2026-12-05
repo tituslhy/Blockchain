@@ -37,16 +37,16 @@ class NFTCollectionTests(unittest.TestCase):
     def test_non_owner_cannot_transfer_or_sell(self) -> None:
         """Rejected calls leave ownership and metadata untouched."""
         with self.assertRaises(NotTheOwnerError):
-            self.collection.transfer(self.token, "Jacob", "Jacob")
+            self.collection.transfer(self.token, "Mallory", "Mallory")
         with self.assertRaises(NotTheOwnerError):
-            self.collection.sell(self.token, "Jacob", "Bob", Decimal("2"))
+            self.collection.sell(self.token, "Mallory", "Bob", Decimal("2"))
         self.assertEqual(self.collection.owner_of(self.token), "Alice")
         self.assertEqual(self.collection.metadata_of(self.token), self.metadata)
 
     def test_mint_is_creator_only(self) -> None:
         """A failed mint neither adds a token nor consumes its next ID."""
         with self.assertRaises(PermissionError):
-            self.collection.mint("Jacob", self.metadata, caller="Jacob")
+            self.collection.mint("Mallory", self.metadata, caller="Mallory")
         second = self.collection.mint("Alice", self.metadata, caller="Alice")
         self.assertEqual(second, 2)
 
@@ -54,12 +54,12 @@ class NFTCollectionTests(unittest.TestCase):
         """A resale keeps its creator and preserves the other token's owner."""
         second = self.collection.mint("Alice", self.metadata, caller="Alice")
         first_sale = self.collection.sell(self.token, "Alice", "Bob", Decimal("2"))
-        resale = self.collection.sell(self.token, "Bob", "Wei Yan", Decimal("50"))
+        resale = self.collection.sell(self.token, "Bob", "Carol", Decimal("50"))
         self.assertEqual(first_sale["creator_royalty"], Decimal("0.1"))
         self.assertEqual(resale["creator_royalty"], Decimal("2.5"))
         self.assertEqual(resale["seller_receives"], Decimal("47.5"))
         self.assertEqual(resale["creator"], "Alice")
-        self.assertEqual(self.collection.owner_of(self.token), "Wei Yan")
+        self.assertEqual(self.collection.owner_of(self.token), "Carol")
         self.assertEqual(self.collection.owner_of(second), "Alice")
 
     def test_direct_transfer_does_not_require_a_sale_price(self) -> None:
@@ -98,12 +98,12 @@ class NFTCollectionTests(unittest.TestCase):
     def test_same_file_can_back_distinct_tokens_in_distinct_collections(self) -> None:
         """Token identity includes its collection; a hash is not a minting ban."""
         second = self.collection.mint("Bob", self.metadata, caller="Alice")
-        imitation = NFTCollection("imitation.nft", "Jacob")
-        fake_id = imitation.mint("Jacob", self.metadata, caller="Jacob")
+        imitation = NFTCollection("imitation.nft", "Mallory")
+        fake_id = imitation.mint("Mallory", self.metadata, caller="Mallory")
         self.assertNotEqual(self.token, second)
         self.assertEqual(fake_id, self.token)
         self.assertEqual(self.collection.owner_of(self.token), "Alice")
-        self.assertEqual(imitation.owner_of(fake_id), "Jacob")
+        self.assertEqual(imitation.owner_of(fake_id), "Mallory")
 
     def test_royalty_rate_bounds(self) -> None:
         """A rate cannot allocate more than the entire quoted sale price."""
