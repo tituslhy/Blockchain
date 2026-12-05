@@ -21,7 +21,7 @@ Notebook 4 (permissioned chains) stays self-contained and does not land a module
 8. [Stablecoins](<notebooks/8. stablecoins.ipynb>) — fictional USD reserves, TitusCoin issuance, transfers, redemption, and depeg pressure.
 9. [Cross-chain atomic settlement](<notebooks/9. cross_chain_atomic_settlement.ipynb>) — HTLC locks, secret revelation, asymmetric timelocks, and refunds across independent chains.
 10. [NFTs](<notebooks/10. nfts.ipynb>) — individual token ownership, copyable files, royalty quotations and bypasses, provenance, and the perfectly valid pointer to a missing artifact.
-11. [Keys and signatures](<notebooks/11. keys_and_signatures.ipynb>) — the typed-`caller` heist, why passwords fail on a public chain, secp256k1 keys, Schnorr signatures, and the reused nonce that leaks a private key.
+11. [Keys and signatures](<notebooks/11. keys_and_signatures.ipynb>) — the typed-`caller` heist, why passwords fail on a public chain, secp256k1 keys, Schnorr signatures, the reused nonce that leaks a private key, a `SignedNFT` that finally asks for ID, and the replay attack it still allows.
 
 ## Where each library module is first instantiated
 

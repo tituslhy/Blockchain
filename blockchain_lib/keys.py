@@ -1,4 +1,4 @@
-"""Keys, signatures and wallets taught in notebook 11.
+"""Keys, signatures, wallets and a signed NFT, taught in notebook 11.
 
 Notebook 11 defines these inline so the lesson reads in one place. Later
 notebooks import this copy. The curve is secp256k1, the one Bitcoin and
@@ -14,8 +14,10 @@ from __future__ import annotations
 import hashlib
 import random
 import secrets
+from typing import override
 
 from blockchain_lib.merkle import sha256
+from blockchain_lib.nft import NFTCollection, NotTheOwnerError
 
 # The curve y^2 = x^3 + 7 over a 256-bit prime field (secp256k1, SEC 2).
 P = 2**256 - 2**32 - 977
@@ -177,3 +179,34 @@ class Wallet:
     def __repr__(self) -> str:
         """Show the public parts only. The secret never leaves the object."""
         return f"Wallet({self.name}, address={self.address[:10]}..)"
+
+
+class InvalidSignatureError(PermissionError):
+    """The signature does not match this public key and these exact bytes."""
+
+
+class SignedNFT(NFTCollection):
+    """Notebook 10's collection, asking for ID. Owners are addresses.
+
+    Only ``transfer`` changes. ``mint`` and ``sell`` still take a typed
+    ``caller``; notebook 12 finishes the job.
+    """
+
+    def transfer_message(self, token_id: int, to: str) -> bytes:
+        """The exact bytes the owner signs to move ``token_id`` to ``to``."""
+        return f"{self.address}: move #{token_id} to {to}".encode()
+
+    @override
+    def transfer(  # type: ignore[override]  # `caller` is gone. That is the point.
+        self, token_id: int, to: str, public_key: str, signature: str
+    ) -> None:
+        """Move a token only if the owner's key signed this exact move."""
+        owner = self.owner_of(token_id)
+        if address_of(public_key) != owner:  # question 1: is this the owner's key?
+            raise NotTheOwnerError("That public key does not belong to the owner.")
+        message = self.transfer_message(token_id, to)
+        if not verify(public_key, message, signature):  # question 2: did it sign THIS?
+            raise InvalidSignatureError("Signature does not match key and message.")
+        if not to:
+            raise ValueError("A transfer needs a recipient.")
+        self._owners[token_id] = to
