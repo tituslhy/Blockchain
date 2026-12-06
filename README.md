@@ -22,6 +22,7 @@ Notebook 4 (permissioned chains) stays self-contained and does not land a module
 9. [Cross-chain atomic settlement](<notebooks/9. cross_chain_atomic_settlement.ipynb>) — HTLC locks, secret revelation, asymmetric timelocks, and refunds across independent chains.
 10. [NFTs](<notebooks/10. nfts.ipynb>) — individual token ownership, copyable files, royalty quotations and bypasses, provenance, and the perfectly valid pointer to a missing artifact.
 11. [Keys and signatures](<notebooks/11. keys_and_signatures.ipynb>) — the typed-`caller` heist, why passwords fail on a public chain, secp256k1 keys, Schnorr signatures, the reused nonce that leaks a private key, a `SignedNFT` that finally asks for ID, and the replay attack it still allows.
+12. [Nonces and chain IDs](<notebooks/12. nonces_and_chain_ids.ipynb>) — why a genuine signature can be replayed, account nonces, the 2016 chain split and EIP-155 chain IDs, a `GatedNFT` and `SignedLedger` with no typed name left anywhere, and the leaked or lost key that signatures cannot fix.
 
 ## Where each library module is first instantiated
 
@@ -37,3 +38,4 @@ Notebook 4 (permissioned chains) stays self-contained and does not land a module
 | [`htlc.py`](blockchain_lib/htlc.py) | [9. Cross-chain atomic settlement](<notebooks/9. cross_chain_atomic_settlement.ipynb>) |
 | [`nft.py`](blockchain_lib/nft.py) | [10. NFTs](<notebooks/10. nfts.ipynb>) |
 | [`keys.py`](blockchain_lib/keys.py) | [11. Keys and signatures](<notebooks/11. keys_and_signatures.ipynb>) |
+| [`signed.py`](blockchain_lib/signed.py) | [12. Nonces and chain IDs](<notebooks/12. nonces_and_chain_ids.ipynb>) |
