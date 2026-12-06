@@ -24,6 +24,7 @@ Notebook 4 (permissioned chains) stays self-contained and does not land a module
 11. [Keys and signatures](<notebooks/11. keys_and_signatures.ipynb>) — the typed-`caller` heist, why passwords fail on a public chain, secp256k1 keys, Schnorr signatures, the reused nonce that leaks a private key, a `SignedNFT` that finally asks for ID, and the replay attack it still allows.
 12. [Nonces and chain IDs](<notebooks/12. nonces_and_chain_ids.ipynb>) — why a genuine signature can be replayed, account nonces, the 2016 chain split and EIP-155 chain IDs, a `GatedNFT` and `SignedLedger` with no typed name left anywhere, and the leaked or lost key that signatures cannot fix.
 13. [Wallets and custody](<notebooks/13. wallets_and_custody.ipynb>) — a wallet as a keyring, seed phrases that survive a lost phone, Shamir's secret sharing, threshold signing where the key never exists, and the blind-signing attack (Bybit, 2025) that none of it stops.
+14. [Account abstraction](<notebooks/14. account_abstraction.ipynb>) — contracts that pay with no key (`msg.sender`), a `SmartAccount` whose rule decides how many approvals a payment needs, guardian recovery with a timer and a veto, and how public all of it is.
 
 ## Where each library module is first instantiated
 
@@ -41,3 +42,4 @@ Notebook 4 (permissioned chains) stays self-contained and does not land a module
 | [`keys.py`](blockchain_lib/keys.py) | [11. Keys and signatures](<notebooks/11. keys_and_signatures.ipynb>) |
 | [`signed.py`](blockchain_lib/signed.py) | [12. Nonces and chain IDs](<notebooks/12. nonces_and_chain_ids.ipynb>) |
 | [`custody.py`](blockchain_lib/custody.py) | [13. Wallets and custody](<notebooks/13. wallets_and_custody.ipynb>) |
+| [`accounts.py`](blockchain_lib/accounts.py) | [14. Account abstraction](<notebooks/14. account_abstraction.ipynb>) |
