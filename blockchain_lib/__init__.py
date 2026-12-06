@@ -16,6 +16,7 @@ narrative; the notebooks explain *why*, this package is just the *what*:
 - ``blockchain_lib.signed``     -- notebook 12 (nonces, chain IDs, GatedNFT, SignedLedger)
 - ``blockchain_lib.custody``    -- notebook 13 (seed phrases, Shamir shares, threshold keys)
 - ``blockchain_lib.accounts``   -- notebook 14 (contract senders, smart accounts, recovery)
+- ``blockchain_lib.privacy``    -- notebook 15 (following the money, operator and Merkle mixers)
 
 Notebook 5 defines ``Transaction`` and ``Network`` inline. From notebook 6
 onwards the same two imports appear at the top:
@@ -50,4 +51,7 @@ Notebook 13 defines ``HDWallet``, the Shamir functions, ``ThresholdKey`` and
 
 Notebook 14 defines ``AccountLedger``, ``SmartAccount`` and ``RecoverableAccount``
 inline. Their reusable copies live in ``blockchain_lib.accounts``.
+
+Notebook 15 defines the chain-analysis functions, ``OperatorMixer`` and
+``NaiveMixer`` inline. Their reusable copies live in ``blockchain_lib.privacy``.
 """
