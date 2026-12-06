@@ -26,6 +26,7 @@ Notebook 4 (permissioned chains) stays self-contained and does not land a module
 13. [Wallets and custody](<notebooks/13. wallets_and_custody.ipynb>) — a wallet as a keyring, seed phrases that survive a lost phone, Shamir's secret sharing, threshold signing where the key never exists, and the blind-signing attack (Bybit, 2025) that none of it stops.
 14. [Account abstraction](<notebooks/14. account_abstraction.ipynb>) — contracts that pay with no key (`msg.sender`), a `SmartAccount` whose rule decides how many approvals a payment needs, guardian recovery with a timer and a veto, and how public all of it is.
 15. [Privacy](<notebooks/15. privacy.ipynb>) — pseudonymous is not anonymous: fresh addresses, following the money, a mixer run by an operator who holds every link, and a Merkle-tree mixer that is secure but not private.
+16. [Zero knowledge](<notebooks/16. zero_knowledge.ipynb>) — nullifiers, a small real zero-knowledge proof built from curve arithmetic, forging a transcript to see why it leaks nothing, a private mixer that survives three attacks, what a SNARK buys, and where notebooks 11–16 leave you.
 
 ## Where each library module is first instantiated
 
@@ -45,3 +46,4 @@ Notebook 4 (permissioned chains) stays self-contained and does not land a module
 | [`custody.py`](blockchain_lib/custody.py) | [13. Wallets and custody](<notebooks/13. wallets_and_custody.ipynb>) |
 | [`accounts.py`](blockchain_lib/accounts.py) | [14. Account abstraction](<notebooks/14. account_abstraction.ipynb>) |
 | [`privacy.py`](blockchain_lib/privacy.py) | [15. Privacy](<notebooks/15. privacy.ipynb>) |
+| [`mixer.py`](blockchain_lib/mixer.py) | [16. Zero knowledge](<notebooks/16. zero_knowledge.ipynb>) |

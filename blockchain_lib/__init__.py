@@ -17,6 +17,7 @@ narrative; the notebooks explain *why*, this package is just the *what*:
 - ``blockchain_lib.custody``    -- notebook 13 (seed phrases, Shamir shares, threshold keys)
 - ``blockchain_lib.accounts``   -- notebook 14 (contract senders, smart accounts, recovery)
 - ``blockchain_lib.privacy``    -- notebook 15 (following the money, operator and Merkle mixers)
+- ``blockchain_lib.mixer``      -- notebook 16 (nullifiers, zero-knowledge withdrawals)
 
 Notebook 5 defines ``Transaction`` and ``Network`` inline. From notebook 6
 onwards the same two imports appear at the top:
@@ -54,4 +55,7 @@ inline. Their reusable copies live in ``blockchain_lib.accounts``.
 
 Notebook 15 defines the chain-analysis functions, ``OperatorMixer`` and
 ``NaiveMixer`` inline. Their reusable copies live in ``blockchain_lib.privacy``.
+
+Notebook 16 defines ``Note``, the proof functions and ``PrivateMixer``
+inline. Their reusable copies live in ``blockchain_lib.mixer``.
 """
