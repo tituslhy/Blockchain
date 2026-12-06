@@ -14,6 +14,7 @@ narrative; the notebooks explain *why*, this package is just the *what*:
 - ``blockchain_lib.nft``        -- notebook 10 (NFT ownership + royalty quotations)
 - ``blockchain_lib.keys``       -- notebook 11 (secp256k1 keys, Schnorr signatures, SignedNFT)
 - ``blockchain_lib.signed``     -- notebook 12 (nonces, chain IDs, GatedNFT, SignedLedger)
+- ``blockchain_lib.custody``    -- notebook 13 (seed phrases, Shamir shares, threshold keys)
 
 Notebook 5 defines ``Transaction`` and ``Network`` inline. From notebook 6
 onwards the same two imports appear at the top:
@@ -42,4 +43,7 @@ Notebook 11 defines the curve maths, ``schnorr_sign``, ``verify``,
 
 Notebook 12 defines ``NonceGate``, ``ChainGate``, ``GatedNFT`` and
 ``SignedLedger`` inline. Their reusable copies live in ``blockchain_lib.signed``.
+
+Notebook 13 defines ``HDWallet``, the Shamir functions, ``ThresholdKey`` and
+``describe`` inline. Their reusable copies live in ``blockchain_lib.custody``.
 """
