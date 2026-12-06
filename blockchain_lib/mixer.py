@@ -176,11 +176,20 @@ class PrivateMixer(NaiveMixer):
         super().__init__(address, ledger, denomination)
         self.known_roots: set[str] = set()
 
+    @staticmethod
+    def canonical(point: str) -> str:
+        """One spelling per point. Hex allows capitals; a nullifier must not."""
+        try:
+            return encode_point(decode_point(point))
+        except ValueError as error:
+            raise InvalidProofError("Not a valid curve point.") from error
+
     @override
     def deposit(
         self, commitment: str, nonce: int, public_key: str, signature: str
     ) -> int:
-        """The same deposit, and remember the new root."""
+        """The same deposit, with a real point as the leaf, and remember the root."""
+        commitment = self.canonical(commitment)  # checked before any money moves
         index = super().deposit(commitment, nonce, public_key, signature)
         self.known_roots.add(self.root)
         return index
@@ -194,6 +203,7 @@ class PrivateMixer(NaiveMixer):
         self, recipient: str, nullifier: str, pool: list[str], proof: list[Branch]
     ) -> bool:
         """Prove "one of the pool is mine", publish a nullifier, get paid."""
+        nullifier = self.canonical(nullifier)  # "02AB.." and "02ab.." are one point
         if MerkleTree(pool).root not in self.known_roots:
             raise InvalidProofError("That pool does not match any root on-chain.")
         if nullifier in self.spent:
