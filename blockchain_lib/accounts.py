@@ -22,12 +22,35 @@ from typing import override
 
 from blockchain_lib.contracts import SmartContract
 from blockchain_lib.keys import verify
-from blockchain_lib.signed import ChainGate, ReplayError, SignedLedger
-from blockchain_lib.stablecoin import TokenLedger
+from blockchain_lib.mempool import Network
+from blockchain_lib.signed import ChainGate, NonceGate, ReplayError, SignedLedger
+from blockchain_lib.stablecoin import Blockchain, TokenLedger
 
 
 class AccountLedger(SignedLedger):
     """Notebook 12's ledger. A key moves its own address; a contract moves its own."""
+
+    def __init__(
+        self, symbol: str, blockchain: Blockchain, network: Network, gate: NonceGate
+    ) -> None:
+        """The same ledger, plus a record of which code lives at which address."""
+        super().__init__(symbol, blockchain, network, gate)
+        self._deployed: dict[str, SmartContract] = {}
+
+    def register(self, contract: SmartContract) -> None:
+        """Deploy: bind an address to one contract, once. Nobody can take it over."""
+        if contract.address in self._deployed or self.balances.get(contract.address):
+            raise PermissionError(f"{contract.address} is already taken.")
+        self._deployed[contract.address] = contract
+
+    def _require_deployed(self, contract: object) -> str:
+        """The address of ``contract``, if it is the code deployed there."""
+        address = str(getattr(contract, "address", ""))
+        if self._deployed.get(address) is not contract:
+            raise PermissionError(
+                "Only the contract deployed at an address can move its tokens."
+            )
+        return address
 
     def contract_transfer(
         self, contract: SmartContract, to: str, amount: float
@@ -36,25 +59,23 @@ class AccountLedger(SignedLedger):
 
         Ethereum calls the payer ``msg.sender``, and the chain itself fills it
         in with whichever contract is executing. Nobody can sign as a contract,
-        and nobody needs to.
+        and nobody needs to. A look-alike with the same address is not it.
         """
-        return TokenLedger.transfer(self, contract.address, to, amount)
+        address = self._require_deployed(contract)
+        return TokenLedger.transfer(self, address, to, amount)
 
     @override
     def burn(self, contract: SmartContract, amount: float) -> bool:  # type: ignore[override]
         """Destroy tokens, but only a contract's own. Holders pay it first, signed."""
-        if not isinstance(contract, SmartContract):
-            raise PermissionError("Only a contract can burn, and only its own tokens.")
-        return TokenLedger.burn(self, contract.address, amount)
+        return TokenLedger.burn(self, self._require_deployed(contract), amount)
 
     @override
     def lock_for_htlc(  # type: ignore[override]
         self, contract: SmartContract, amount: float, hash_lock: str
     ) -> bool:
         """Lock tokens for an HTLC, but only a contract's own. Same rule as ``burn``."""
-        if not isinstance(contract, SmartContract):
-            raise PermissionError("Only a contract can lock, and only its own tokens.")
-        return TokenLedger.lock_for_htlc(self, contract.address, amount, hash_lock)
+        address = self._require_deployed(contract)
+        return TokenLedger.lock_for_htlc(self, address, amount, hash_lock)
 
 
 class NotEnoughApprovalsError(PermissionError):
@@ -79,6 +100,7 @@ class SmartAccount(SmartContract):
         """Name the keys allowed to approve, and the rule for how many."""
         super().__init__(address)
         self.ledger = ledger
+        ledger.register(self)  # deploy: this address is now this code
         self.gate = ChainGate(ledger.blockchain)  # notebook 12's nonce + chain ID
         self.signers = list(signers)  # public keys
         self.small_cap = small_cap

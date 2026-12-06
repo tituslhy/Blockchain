@@ -127,6 +127,7 @@ class NaiveMixer(SmartContract):
         """Every deposit is the same size, so amounts cannot link anyone."""
         super().__init__(address)
         self.ledger = ledger
+        ledger.register(self)  # deploy: notebook 14's address-to-code record
         self.denomination = denomination
         self.leaves: list[str] = []
         self.spent: set[str] = set()
